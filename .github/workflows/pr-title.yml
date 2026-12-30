@@ -1,0 +1,18 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+jobs:
+  jira-key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The title must contain a Jira key
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! echo "$TITLE" | grep -qE '[A-Z]{2,}-[0-9]+'; then
+            echo "::error::Pull request title has no Jira key (for example ABC-123): $TITLE"
+            exit 1
+          fi
